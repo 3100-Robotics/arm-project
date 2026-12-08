@@ -5,32 +5,30 @@
 package frc.robot.subsystems;
 
 import com.ctre.phoenix6.hardware.TalonFX;
-
-import edu.wpi.first.math.system.plant.DCMotor;
+import com.sbdc.loggerhead.util.LightSubsystem;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.constants.SuperstructureConstants;
 import yams.motorcontrollers.SmartMotorController;
-import yams.motorcontrollers.remote.TalonFXSWrapper;
 import yams.motorcontrollers.remote.TalonFXWrapper;
 
-public class Wrist extends SubsystemBase {
+public class Wrist extends LightSubsystem {
 
   private final TalonFX rawMotor = new TalonFX(SuperstructureConstants.wristMotorCanID);
 
-  public final SmartMotorController motor = new TalonFXWrapper(
-    rawMotor,
-    SuperstructureConstants.wristMotorPhysical, 
-    SuperstructureConstants.wristMotorConfig.withSubsystem(this));
-  
+  public final SmartMotorController motor =
+      new TalonFXWrapper(
+          rawMotor,
+          SuperstructureConstants.wristMotorPhysical,
+          SuperstructureConstants.wristMotorConfig.withSubsystem(this));
+
   public Wrist() {}
 
   public void setWristAngle(Angle angle) {
     motor.setPosition(angle);
   }
+
   /** Creates a new ExampleSubsystem. */
-  
 
   /**
    * Example command factory method.

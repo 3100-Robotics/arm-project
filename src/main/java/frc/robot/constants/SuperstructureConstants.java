@@ -2,23 +2,37 @@ package frc.robot.constants;
 
 import static edu.wpi.first.units.Units.Amps;
 import static edu.wpi.first.units.Units.Degrees;
+import static edu.wpi.first.units.Units.Inches;
 import static edu.wpi.first.units.Units.KilogramSquareMeters;
+import static edu.wpi.first.units.Units.Kilograms;
+import static edu.wpi.first.units.Units.Meters;
+import static edu.wpi.first.units.Units.MetersPerSecond;
+import static edu.wpi.first.units.Units.MetersPerSecondPerSecond;
+import static edu.wpi.first.units.Units.Pounds;
+import static edu.wpi.first.units.Units.RadiansPerSecond;
+import static edu.wpi.first.units.Units.RadiansPerSecondPerSecond;
 
 import edu.wpi.first.math.controller.ArmFeedforward;
+import edu.wpi.first.math.controller.ElevatorFeedforward;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.Distance;
 import yams.gearing.GearBox;
 import yams.gearing.MechanismGearing;
+import yams.mechanisms.config.ArmConfig;
+import yams.mechanisms.config.ElevatorConfig;
 import yams.motorcontrollers.SmartMotorControllerConfig;
 import yams.motorcontrollers.SmartMotorControllerConfig.ControlMode;
 import yams.motorcontrollers.SmartMotorControllerConfig.MotorMode;
 import yams.motorcontrollers.SmartMotorControllerConfig.TelemetryVerbosity;
 
 public class SuperstructureConstants {
-    public static final int wristMotorCanID = 2;
-    public static final DCMotor wristMotorPhysical =  DCMotor.getKrakenX44(1);
-    public static final Angle minWristAngle = Degrees.of(0);
-    public static final SmartMotorControllerConfig wristMotorConfig =
+  // Wrist
+  public static final int wristMotorCanID = 2;
+  public static final DCMotor wristMotorPhysical = DCMotor.getKrakenX44(1);
+  public static final Angle minWristAngle = Degrees.of(0);
+  public static final Angle maxWristAngle = Degrees.of(25);
+  public static final SmartMotorControllerConfig wristMotorConfig =
       new SmartMotorControllerConfig()
           .withControlMode(ControlMode.CLOSED_LOOP)
           // Feedback Constants (PID Constants)
@@ -43,5 +57,69 @@ public class SuperstructureConstants {
           // MOI
           .withMomentOfInertia(KilogramSquareMeters.of(0.0190245794));
 
+  // Elevator
+  public static final int elevatorMotorCanID = 3;
+  public static final DCMotor elevatorMotorPhysical = DCMotor.getKrakenX60(1);
+  public static final Distance maxElevatorDistance = Meters.of(1);
+  public static final SmartMotorControllerConfig elevatorMotorConfig =
+      new SmartMotorControllerConfig()
+          .withControlMode(ControlMode.CLOSED_LOOP)
+          .withDrumRadius(Inches.of(0.25), 24)
+          .withClosedLoopController(10.0, 0.0, 0.0)
+          .withSimClosedLoopController(10.0, 0.0, 0.0)
+          .withTrapezoidalProfile(MetersPerSecond.of(1.0), MetersPerSecondPerSecond.of(1.0))
+          .withFeedforward(new ElevatorFeedforward(0.0, 0.0, 0.0, 0.0))
+          .withSimFeedforward(new ElevatorFeedforward(0.0, 0.0, 0.0, 0.0))
+          .withGearing(new MechanismGearing(28 / 10))
+          .withMotorInverted(false)
+          .withIdleMode(MotorMode.BRAKE)
+          .withStatorCurrentLimit(Amps.of(80.0))
+          .withSupplyCurrentLimit(Amps.of(40.0))
+          .withStartingPosition(Meters.of(0.0))
+          .withTelemetry("ElevatorMotor", TelemetryVerbosity.HIGH);
 
+  public static final ElevatorConfig elevatorConfig =
+      new ElevatorConfig()
+          .withHardLimits(Meters.of(0.0), maxElevatorDistance)
+          .withCarriageWeight(Pounds.of(4.145))
+          .withTelemetry("Elevator", TelemetryVerbosity.HIGH);
+
+  // Shoulder
+  public static final int shoulderMotorCanID = 3;
+  public static final DCMotor shoulderMotorPhysical = DCMotor.getKrakenX60(1);
+  public static final Angle maxShoulderAngle = Degrees.of(160);
+  public static final SmartMotorControllerConfig shoulderMotorConfig =
+      new SmartMotorControllerConfig()
+          .withControlMode(ControlMode.CLOSED_LOOP)
+          .withClosedLoopController(10.0, 0.0, 0.0)
+          .withSimClosedLoopController(10.0, 0.0, 0.0)
+          .withTrapezoidalProfile(RadiansPerSecond.of(1.0), RadiansPerSecondPerSecond.of(1.0))
+          .withFeedforward(new ArmFeedforward(0.0, 0.0, 0.0, 0.0))
+          .withSimFeedforward(new ArmFeedforward(0.0, 0.0, 0.0, 0.0))
+          .withGearing(new MechanismGearing(36.0))
+          .withMomentOfInertia(Meters.of(1.0), Kilograms.of(11.7934))
+          .withMotorInverted(false)
+          .withIdleMode(MotorMode.BRAKE)
+          .withStatorCurrentLimit(Amps.of(80.0))
+          .withSupplyCurrentLimit(Amps.of(40.0))
+          .withSimStartingPosition(Degrees.of(0.0))
+          .withUseExternalFeedbackEncoder(true)
+          .withExternalEncoderInverted(false)
+          // What the encoder reads with the arm at zero.
+          .withExternalEncoderZeroOffset(Degrees.of(0.0))
+          // The encoder reads -180 to 180 degrees from its zero, so it does not wrap between the
+          // hard stops.
+          // The closed loop does not wrap, so it never takes the arm the other way round.
+          // .withContinuousWrapping(Rotations.of(-0.5), Rotations.of(0.5))
+          // Telemetry name and how much to publish.
+          .withTelemetry("ShoulderMotor", TelemetryVerbosity.HIGH);
+
+  public static final ArmConfig shoulderConfig =
+      new ArmConfig()
+          // The hard stops, used by the simulation.
+          .withHardLimits(Degrees.of(0), maxShoulderAngle)
+          // The length of the arm, used by the simulation.
+          .withLength(Meters.of(1.0))
+          // Telemetry name and how much to publish.
+          .withTelemetry("Shoulder", TelemetryVerbosity.HIGH);
 }
