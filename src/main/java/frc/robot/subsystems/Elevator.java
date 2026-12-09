@@ -10,7 +10,8 @@ import yams.motorcontrollers.SmartMotorController;
 import yams.motorcontrollers.remote.TalonFXWrapper;
 
 public class Elevator extends LightSubsystem {
-  private final TalonFX rawMotor = new TalonFX(2);
+    
+  private final TalonFX rawMotor = new TalonFX(SuperstructureConstants.elevatorMotorCanID);
 
   private final SmartMotorController motor =
       new TalonFXWrapper(

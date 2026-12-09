@@ -76,7 +76,7 @@ public class SuperstructureConstants {
           .withStatorCurrentLimit(Amps.of(80.0))
           .withSupplyCurrentLimit(Amps.of(40.0))
           .withStartingPosition(Meters.of(0.0))
-          .withTelemetry("ElevatorMotor", TelemetryVerbosity.HIGH);
+          .withTelemetry("elevatorMotor", TelemetryVerbosity.HIGH);
 
   public static final ElevatorConfig elevatorConfig =
       new ElevatorConfig()
@@ -85,14 +85,15 @@ public class SuperstructureConstants {
           .withTelemetry("Elevator", TelemetryVerbosity.HIGH);
 
   // Shoulder
-  public static final int shoulderMotorCanID = 3;
+  public static final int shoulderMotorCanID = 4;
+  public static final int shoulderCancoderID = 5;
   public static final DCMotor shoulderMotorPhysical = DCMotor.getKrakenX60(1);
   public static final Angle maxShoulderAngle = Degrees.of(160);
   public static final SmartMotorControllerConfig shoulderMotorConfig =
       new SmartMotorControllerConfig()
           .withControlMode(ControlMode.CLOSED_LOOP)
           .withClosedLoopController(10.0, 0.0, 0.0)
-          .withSimClosedLoopController(10.0, 0.0, 0.0)
+          .withSimClosedLoopController(100.0, 0.0, 0.0)
           .withTrapezoidalProfile(RadiansPerSecond.of(1.0), RadiansPerSecondPerSecond.of(1.0))
           .withFeedforward(new ArmFeedforward(0.0, 0.0, 0.0, 0.0))
           .withSimFeedforward(new ArmFeedforward(0.0, 0.0, 0.0, 0.0))
@@ -112,7 +113,7 @@ public class SuperstructureConstants {
           // The closed loop does not wrap, so it never takes the arm the other way round.
           // .withContinuousWrapping(Rotations.of(-0.5), Rotations.of(0.5))
           // Telemetry name and how much to publish.
-          .withTelemetry("ShoulderMotor", TelemetryVerbosity.HIGH);
+          .withTelemetry("shoulderMotor", TelemetryVerbosity.HIGH);
 
   public static final ArmConfig shoulderConfig =
       new ArmConfig()

@@ -4,6 +4,8 @@
 
 package frc.robot;
 
+import static edu.wpi.first.units.Units.Degrees;
+
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import frc.robot.Constants.OperatorConstants;
@@ -11,6 +13,8 @@ import frc.robot.commands.Autos;
 import frc.robot.subsystems.Elevator;
 import frc.robot.subsystems.Shoulder;
 import frc.robot.subsystems.Wrist;
+import frc.robot.utils.CommandXboxStyleController;
+import frc.robot.utils.CommandXboxStyleController.OperatorsControllerType;
 
 /**
  * This class is where the bulk of the robot should be declared. Since Command-based is a
@@ -24,15 +28,17 @@ public class RobotContainer {
   private final Shoulder shoulder = new Shoulder();
   private final Wrist wrist = new Wrist();
 
-  private final CommandXboxController m_driverController =
-      new CommandXboxController(OperatorConstants.kDriverControllerPort);
+  private final CommandXboxStyleController dctl = new CommandXboxStyleController(0, OperatorsControllerType.PlayStation);
 
   public RobotContainer() {
     // Configure the trigger bindings
     configureBindings();
   }
 
-  private void configureBindings() {}
+  private void configureBindings() {
+    dctl.dpadDown().onTrue(shoulder.shoulderSetAngle(Degrees.of(90)));
+    dctl.dpadUp().onTrue(shoulder.shoulderSetAngle(Degrees.of(0)));
+  }
 
   public Command getAutonomousCommand() {
     return Autos.exampleAuto();
