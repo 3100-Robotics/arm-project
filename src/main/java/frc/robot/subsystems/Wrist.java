@@ -24,10 +24,6 @@ public class Wrist extends LightSubsystem {
 
   public Wrist() {}
 
-  public void setWristAngle(Angle angle) {
-    motor.setPosition(angle);
-  }
-
   public Command wristSetAngle(Angle angle) {
     return run(
         () -> {

@@ -10,7 +10,7 @@ import yams.motorcontrollers.SmartMotorController;
 import yams.motorcontrollers.remote.TalonFXWrapper;
 
 public class Elevator extends LightSubsystem {
-    
+
   private final TalonFX rawMotor = new TalonFX(SuperstructureConstants.elevatorMotorCanID);
 
   private final SmartMotorController motor =
@@ -19,38 +19,30 @@ public class Elevator extends LightSubsystem {
           SuperstructureConstants.elevatorMotorPhysical,
           SuperstructureConstants.elevatorMotorConfig.withSubsystem(this));
 
-  private final yams.mechanisms.positional.Elevator elevator =
-      new yams.mechanisms.positional.Elevator(SuperstructureConstants.elevatorConfig, motor);
+//   private final yams.mechanisms.positional.Elevator elevator =
+//       new yams.mechanisms.positional.Elevator(SuperstructureConstants.elevatorConfig, motor);
 
-  /** Go to a height and hold it. This command does not end on its own. */
-  public Command run(Distance height) {
-    return elevator.run(height);
-  }
+    public Command elevatorSetHeight(Distance distance) {
+        return run(() -> {
+            motor.setPosition(distance);
+        });
+    }
 
-  /** Go to a height, and end once the carriage is within the tolerance of it. */
-  public Command runTo(Distance height, Distance tolerance) {
-    return elevator.runTo(height, tolerance);
-  }
-
-  /** Drive the elevator with a duty cycle from -1 to 1. The closed loop is not used. */
-  public Command set(double dutyCycle) {
-    return elevator.set(dutyCycle);
-  }
-
-  /** True while the carriage is within a tolerance of a height. */
-  public Trigger near(Distance height, Distance tolerance) {
-    return elevator.isNear(height, tolerance);
-  }
+    public Command elevatorStop() {
+        return run(() -> {
+            motor.setDutyCycle(0);
+        });
+    }
 
   @Override
   public void periodic() {
     // Publishes the elevator's telemetry, and applies anything changed through live tuning.
-    elevator.updateTelemetry();
+    motor.updateTelemetry();
   }
 
   @Override
   public void simulationPeriodic() {
     // Runs the elevator's physics simulation.
-    elevator.simIterate();
+    motor.simIterate();
   }
 }

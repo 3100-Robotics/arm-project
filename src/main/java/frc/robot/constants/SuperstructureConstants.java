@@ -79,11 +79,11 @@ public class SuperstructureConstants {
           .withStartingPosition(Meters.of(0.0))
           .withTelemetry("elevatorMotor", TelemetryVerbosity.HIGH);
 
-  public static final ElevatorConfig elevatorConfig =
-      new ElevatorConfig()
-          .withHardLimits(Meters.of(0.0), maxElevatorDistance)
-          .withCarriageWeight(Pounds.of(4.145))
-          .withTelemetry("Elevator", TelemetryVerbosity.HIGH);
+  // public static final ElevatorConfig elevatorConfig =
+  //     new ElevatorConfig()
+  //         .withHardLimits(Meters.of(0.0), maxElevatorDistance)
+  //         .withCarriageWeight(Pounds.of(4.145))
+  //         .withTelemetry("Elevator", TelemetryVerbosity.HIGH);
 
   // Shoulder
   public static final int shoulderMotorCanID = 4;
@@ -120,12 +120,12 @@ public class SuperstructureConstants {
           //.withExternalEncoderZeroOffset(Degrees.of(0.0))
           ;
 
-  public static final ArmConfig shoulderConfig =
-      new ArmConfig()
-          // The hard stops, used by the simulation.
-          .withHardLimits(Degrees.of(0), maxShoulderAngle)
-          // The length of the arm, used by the simulation.
-          .withLength(Meters.of(1.0))
-          // Telemetry name and how much to publish.
-          .withTelemetry("Shoulder", TelemetryVerbosity.HIGH);
+  // public static final ArmConfig shoulderConfig =
+  //     new ArmConfig()
+  //         // The hard stops, used by the simulation.
+  //         .withHardLimits(Degrees.of(0), maxShoulderAngle)
+  //         // The length of the arm, used by the simulation.
+  //         .withLength(Meters.of(1.0))
+  //         // Telemetry name and how much to publish.
+  //         .withTelemetry("Shoulder", TelemetryVerbosity.HIGH);
 }
