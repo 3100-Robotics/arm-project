@@ -38,6 +38,7 @@ public class RobotContainer {
   private void configureBindings() {
     dctl.dpadDown().onTrue(shoulder.shoulderSetAngle(Degrees.of(90)));
     dctl.dpadUp().onTrue(shoulder.shoulderSetAngle(Degrees.of(0)));
+    dctl.dpadRight().onTrue(shoulder.shoulderStop());
   }
 
   public Command getAutonomousCommand() {

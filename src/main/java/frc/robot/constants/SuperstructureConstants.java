@@ -19,6 +19,7 @@ import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.Distance;
 import yams.gearing.GearBox;
 import yams.gearing.MechanismGearing;
+import yams.gearing.Sprocket;
 import yams.mechanisms.config.ArmConfig;
 import yams.mechanisms.config.ElevatorConfig;
 import yams.motorcontrollers.SmartMotorControllerConfig;
@@ -92,28 +93,32 @@ public class SuperstructureConstants {
   public static final SmartMotorControllerConfig shoulderMotorConfig =
       new SmartMotorControllerConfig()
           .withControlMode(ControlMode.CLOSED_LOOP)
-          .withClosedLoopController(10.0, 0.0, 0.0)
-          .withSimClosedLoopController(100.0, 0.0, 0.0)
-          .withTrapezoidalProfile(RadiansPerSecond.of(1.0), RadiansPerSecondPerSecond.of(1.0))
-          .withFeedforward(new ArmFeedforward(0.0, 0.0, 0.0, 0.0))
-          .withSimFeedforward(new ArmFeedforward(0.0, 0.0, 0.0, 0.0))
-          .withGearing(new MechanismGearing(36.0))
-          .withMomentOfInertia(Meters.of(1.0), Kilograms.of(11.7934))
-          .withMotorInverted(false)
-          .withIdleMode(MotorMode.BRAKE)
-          .withStatorCurrentLimit(Amps.of(80.0))
-          .withSupplyCurrentLimit(Amps.of(40.0))
+          // Feedback Constants (PID Constants)
+          .withClosedLoopController(70, 0, 0)
+          .withSimClosedLoopController(10, 0, 0)
+          // .withTrapezoidalProfile(DegreesPerSecond.of(90), DegreesPerSecondPerSecond.of(45))
+          .withStartingPosition(minWristAngle)
+          // Feedforward Constants
+          .withFeedforward(new ArmFeedforward(0, 0, 0))
+          .withSimFeedforward(new ArmFeedforward(0, 0, 0))
+          // Telemetry name and verbosity level
+          .withTelemetry("wristMotor", TelemetryVerbosity.LOW)
+          // Gearing from the motor rotor to final shaft.
+          .withGearing(new MechanismGearing(3 / 1, 4 / 1, 68 / 10))
+          // Motor properties to prevent over currenting.
+          .withMotorInverted(true)
+          .withIdleMode(MotorMode.COAST)
+          .withStatorCurrentLimit(Amps.of(80))
+          .withSupplyCurrentLimit(Amps.of(40))
+          //   .withClosedLoopRampRate(Seconds.of(0.25))
+          //   .withOpenLoopRampRate(Seconds.of(0.25))
+          // MOI
+          .withMomentOfInertia(KilogramSquareMeters.of(0.0190245794))
           .withSimStartingPosition(Degrees.of(0.0))
-          .withUseExternalFeedbackEncoder(true)
-          .withExternalEncoderInverted(false)
-          // What the encoder reads with the arm at zero.
-          .withExternalEncoderZeroOffset(Degrees.of(0.0))
-          // The encoder reads -180 to 180 degrees from its zero, so it does not wrap between the
-          // hard stops.
-          // The closed loop does not wrap, so it never takes the arm the other way round.
-          // .withContinuousWrapping(Rotations.of(-0.5), Rotations.of(0.5))
-          // Telemetry name and how much to publish.
-          .withTelemetry("shoulderMotor", TelemetryVerbosity.HIGH);
+          //.withUseExternalFeedbackEncoder(true)
+          //.withExternalEncoderInverted(true)
+          //.withExternalEncoderZeroOffset(Degrees.of(0.0))
+          ;
 
   public static final ArmConfig shoulderConfig =
       new ArmConfig()
