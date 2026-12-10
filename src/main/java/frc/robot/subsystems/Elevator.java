@@ -1,15 +1,19 @@
 package frc.robot.subsystems;
 
 import com.ctre.phoenix6.hardware.TalonFX;
-import com.sbdc.loggerhead.util.LightSubsystem;
+import com.sbdc.loggerhead.core.LightSubsystem;
+import com.sbdc.loggerhead.core.LoggerheadUtils;
+import com.sbdc.loggerhead.logging.LogMode;
+import com.sbdc.loggerhead.logging.Loggable;
+import com.sbdc.loggerhead.logging.Loggerhead;
+import com.sbdc.loggerhead.logging.Table;
 import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.constants.SuperstructureConstants;
 import yams.motorcontrollers.SmartMotorController;
 import yams.motorcontrollers.remote.TalonFXWrapper;
 
-public class Elevator extends LightSubsystem {
+public class Elevator extends LightSubsystem implements Loggable {
 
   private final TalonFX rawMotor = new TalonFX(SuperstructureConstants.elevatorMotorCanID);
 
@@ -19,20 +23,22 @@ public class Elevator extends LightSubsystem {
           SuperstructureConstants.elevatorMotorPhysical,
           SuperstructureConstants.elevatorMotorConfig.withSubsystem(this));
 
-//   private final yams.mechanisms.positional.Elevator elevator =
-//       new yams.mechanisms.positional.Elevator(SuperstructureConstants.elevatorConfig, motor);
+  //   private final yams.mechanisms.positional.Elevator elevator =
+  //       new yams.mechanisms.positional.Elevator(SuperstructureConstants.elevatorConfig, motor);
 
-    public Command elevatorSetHeight(Distance distance) {
-        return run(() -> {
-            motor.setPosition(distance);
+  public Command elevatorSetHeight(Distance distance) {
+    return run(
+        () -> {
+          motor.setPosition(distance);
         });
-    }
+  }
 
-    public Command elevatorStop() {
-        return run(() -> {
-            motor.setDutyCycle(0);
+  public Command elevatorStop() {
+    return run(
+        () -> {
+          motor.setDutyCycle(0);
         });
-    }
+  }
 
   @Override
   public void periodic() {
@@ -44,5 +50,16 @@ public class Elevator extends LightSubsystem {
   public void simulationPeriodic() {
     // Runs the elevator's physics simulation.
     motor.simIterate();
+  }
+
+  @Override
+  public void setupLogging(Table parentTable, LogMode logMode, Loggerhead loggerhead) {
+    LoggerheadUtils.setupBasicMotorLogging(
+        "Elevator",
+        parentTable,
+        logMode,
+        loggerhead,
+        motor,
+        LoggerheadUtils.DefaultSMCLoggingMode.PositionalLinear);
   }
 }

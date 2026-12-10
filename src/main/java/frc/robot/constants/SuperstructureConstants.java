@@ -4,13 +4,9 @@ import static edu.wpi.first.units.Units.Amps;
 import static edu.wpi.first.units.Units.Degrees;
 import static edu.wpi.first.units.Units.Inches;
 import static edu.wpi.first.units.Units.KilogramSquareMeters;
-import static edu.wpi.first.units.Units.Kilograms;
 import static edu.wpi.first.units.Units.Meters;
 import static edu.wpi.first.units.Units.MetersPerSecond;
 import static edu.wpi.first.units.Units.MetersPerSecondPerSecond;
-import static edu.wpi.first.units.Units.Pounds;
-import static edu.wpi.first.units.Units.RadiansPerSecond;
-import static edu.wpi.first.units.Units.RadiansPerSecondPerSecond;
 
 import edu.wpi.first.math.controller.ArmFeedforward;
 import edu.wpi.first.math.controller.ElevatorFeedforward;
@@ -19,9 +15,6 @@ import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.Distance;
 import yams.gearing.GearBox;
 import yams.gearing.MechanismGearing;
-import yams.gearing.Sprocket;
-import yams.mechanisms.config.ArmConfig;
-import yams.mechanisms.config.ElevatorConfig;
 import yams.motorcontrollers.SmartMotorControllerConfig;
 import yams.motorcontrollers.SmartMotorControllerConfig.ControlMode;
 import yams.motorcontrollers.SmartMotorControllerConfig.MotorMode;
@@ -97,7 +90,6 @@ public class SuperstructureConstants {
           .withClosedLoopController(70, 0, 0)
           .withSimClosedLoopController(10, 0, 0)
           // .withTrapezoidalProfile(DegreesPerSecond.of(90), DegreesPerSecondPerSecond.of(45))
-          .withStartingPosition(minWristAngle)
           // Feedforward Constants
           .withFeedforward(new ArmFeedforward(0, 0, 0))
           .withSimFeedforward(new ArmFeedforward(0, 0, 0))
@@ -115,10 +107,9 @@ public class SuperstructureConstants {
           // MOI
           .withMomentOfInertia(KilogramSquareMeters.of(0.0190245794))
           .withSimStartingPosition(Degrees.of(0.0))
-          //.withUseExternalFeedbackEncoder(true)
-          //.withExternalEncoderInverted(true)
-          //.withExternalEncoderZeroOffset(Degrees.of(0.0))
-          ;
+          .withUseExternalFeedbackEncoder(true)
+          .withExternalEncoderInverted(true)
+          .withExternalEncoderZeroOffset(Degrees.of(0.0));
 
   // public static final ArmConfig shoulderConfig =
   //     new ArmConfig()
@@ -128,4 +119,32 @@ public class SuperstructureConstants {
   //         .withLength(Meters.of(1.0))
   //         // Telemetry name and how much to publish.
   //         .withTelemetry("Shoulder", TelemetryVerbosity.HIGH);
+
+  // End Effector
+  public static final int endEffectorMotorCanID = 7;
+  public static final DCMotor endEffectorMotorPhysical = DCMotor.getKrakenX44(1);
+  public static final SmartMotorControllerConfig endEffectorMotorConfig =
+      new SmartMotorControllerConfig()
+          .withControlMode(ControlMode.CLOSED_LOOP)
+          // Feedback Constants (PID Constants)
+          .withClosedLoopController(70, 0, 0)
+          .withSimClosedLoopController(10, 0, 0)
+          // .withTrapezoidalProfile(DegreesPerSecond.of(90), DegreesPerSecondPerSecond.of(45))
+          .withStartingPosition(minWristAngle)
+          // Feedforward Constants
+          .withFeedforward(new ArmFeedforward(0, 0, 0))
+          .withSimFeedforward(new ArmFeedforward(0, 0, 0))
+          // Telemetry name and verbosity level
+          .withTelemetry("endEffectorMotor", TelemetryVerbosity.LOW)
+          // Gearing from the motor rotor to final shaft.
+          .withGearing(new MechanismGearing(GearBox.fromReductionStages(5 / 1, 32 / 12, 32 / 12))) // TODO FIXME
+          // Motor properties to prevent over currenting.
+          .withMotorInverted(true)
+          .withIdleMode(MotorMode.COAST)
+          .withStatorCurrentLimit(Amps.of(80))
+          .withSupplyCurrentLimit(Amps.of(40))
+          //   .withClosedLoopRampRate(Seconds.of(0.25))
+          //   .withOpenLoopRampRate(Seconds.of(0.25))
+          // MOI
+          .withMomentOfInertia(KilogramSquareMeters.of(0.0190245794));
 }

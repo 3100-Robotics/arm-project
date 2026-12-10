@@ -23,7 +23,6 @@ public final class Autos {
 
   /** Example static factory for an autonomous command. */
   public static Command exampleAuto() {
-    return Commands
-        .none();
+    return Commands.none();
   }
 }
